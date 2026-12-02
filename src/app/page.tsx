@@ -15,13 +15,13 @@ export default async function Home() {
   const { data: membership } = await supabase.from("memberships").select("organization_id, role").eq("user_id", user.id).limit(1).maybeSingle();
   if (!membership) redirect("/onboarding");
   const organizationId = membership.organization_id;
-  const [{ data: events }, { count: clientCount }, { data: organization }] = await Promise.all([
+  const [{ data: events }, { count: clientCount }, { data: organization }, { count: activeCount }] = await Promise.all([
     supabase.from("events").select("id,name,status,start_date,venue,estimated_value").eq("organization_id", organizationId).order("start_date", { ascending: true }).limit(8),
     supabase.from("clients").select("id", { count: "exact", head: true }).eq("organization_id", organizationId),
     supabase.from("organizations").select("name").eq("id", organizationId).single(),
+    supabase.from("events").select("id", { count: "exact", head: true }).eq("organization_id", organizationId).not("status", "in", "(completed,cancelled)"),
   ]);
   const eventRows = (events ?? []) as EventRow[];
-  const activeCount = eventRows.filter((event) => !["completed", "cancelled"].includes(event.status)).length;
   const totalValue = eventRows.reduce((sum, event) => sum + Number(event.estimated_value || 0), 0);
   const displayName = String(user.user_metadata?.full_name ?? user.email?.split("@")[0] ?? "Planner");
   return (
@@ -33,7 +33,7 @@ export default async function Home() {
       <div className="mx-auto max-w-6xl px-5 py-8 sm:px-8">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-xs font-bold uppercase tracking-[.15em] text-brand">Workspace overview</p><h1 className="mt-2 text-3xl font-semibold tracking-tight">Your events, under control.</h1><p className="mt-2 text-sm text-muted">A live view of {organization?.name ?? "your workspace"}.</p></div><Link href="/events/new" className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-4 py-3 text-sm font-semibold text-white hover:bg-[#125843]"><Plus size={17}/> Create event</Link></div>
         <div className="mt-8 grid gap-4 sm:grid-cols-3">
-          <Metric title="Active events" value={String(activeCount)} note="Currently in your workspace" icon={<CalendarDays size={18}/>}/>
+          <Metric title="Active events" value={String(activeCount ?? 0)} note="Currently in your workspace" icon={<CalendarDays size={18}/>}/>
           <Metric title="Clients" value={String(clientCount ?? 0)} note="Saved client records" icon={<Users size={18}/>}/>
           <Metric title="Event value" value={formatINR(totalValue)} note="Estimated value of listed events" icon={<Wallet size={18}/>}/>
         </div>
