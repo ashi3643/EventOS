@@ -29,7 +29,7 @@ Open http://localhost:3000.
 ## Supabase setup (required)
 
 1. Create a Supabase project.
-2. In Supabase SQL Editor, review and apply `supabase/migrations/0001_initial_schema.sql`, then `0002_organization_bootstrap.sql`.
+2. In Supabase SQL Editor, review and apply migrations in order: `0001_initial_schema.sql`, `0002_organization_bootstrap.sql`, then `0003_tenant_integrity.sql`.
 3. In Supabase project settings, copy the Project URL and anon/public key.
 4. Add them to `.env.local`:
 
@@ -61,7 +61,7 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY
 
 ## Security and production notes
 
-The initial RLS policies are a foundation, not a completed security audit. Before production, add cross-tenant relationship constraints, automated RLS tests, audit logging, rate limiting, account recovery, stronger validation and monitoring. Do not use sample or manual payment data as proof of money received. Never use unofficial WhatsApp Web automation.
+RLS policies and tenant-aware composite foreign keys protect organization boundaries, but this is not a completed security audit. Before production, add automated RLS/integration tests, audit logging, rate limiting, account recovery, invite and membership-management workflows, stronger operational monitoring and a reviewed backup/restore plan. Do not use sample or manual payment data as proof of money received. Never use unofficial WhatsApp Web automation.
 
 ## Build status
 
@@ -71,6 +71,7 @@ The initial RLS policies are a foundation, not a completed security audit. Befor
 - [x] Organization creation and owner membership onboarding
 - [x] Authenticated, database-backed dashboard
 - [x] Database-backed event creation
+- [x] Tenant-safe cross-table foreign keys and last-owner protection
 - [ ] Event detail, editing and archive workflows
 - [ ] Client and vendor management
 - [ ] Tasks, approvals and assignments
