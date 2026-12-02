@@ -1,5 +1,5 @@
 import {
-  ArrowDownRight, ArrowRight, ArrowUpRight, Bell, CalendarDays, Check,
+  ArrowRight, ArrowUpRight, Bell, CalendarDays, Check,
   ChevronDown, CircleHelp, ClipboardList, Clock3, IndianRupee, LayoutDashboard,
   MessageCircle, MoreHorizontal, Plus, Search, Settings2, Users, Wallet,
 } from "lucide-react";
