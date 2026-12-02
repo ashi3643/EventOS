@@ -2,11 +2,21 @@
 
 India-first event operations software for event planners and agencies.
 
-**Current build:** an early Next.js dashboard foundation with sample workspace data and an initial Supabase schema. The dashboard is a UI preview; it is not yet connected to live records, payments, or WhatsApp.
+## Current implementation
+
+This repository now contains a first authenticated, database-backed workflow:
+
+- Email/password sign-up, sign-in and sign-out through Supabase Auth
+- Organization workspace creation with an owner membership
+- Authenticated workspace dashboard backed by PostgreSQL
+- Event creation with status, dates, venue, guest count and INR estimated value
+- Organization membership checks and PostgreSQL row-level security
+
+The product is still an early MVP. Client/vendor CRUD, event editing, tasks, financial documents, verified payments, WhatsApp Cloud API and production hardening are not yet implemented.
 
 ## Run locally
 
-Requirements: Node.js 20.9+ and npm.
+Requirements: Node.js 22 and npm.
 
 ```bash
 npm install
@@ -14,34 +24,56 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open http://localhost:3000. The dashboard preview runs without Supabase credentials. Supabase credentials are required when enabling data-backed features.
+Open http://localhost:3000.
 
-## Supabase setup
+## Supabase setup (required)
 
 1. Create a Supabase project.
-2. Open the SQL Editor and review/apply migrations in `supabase/migrations` in filename order.
-3. Copy the project URL and anon key into `.env.local`.
-4. Never expose the service-role key in browser code or commit secrets.
+2. In Supabase SQL Editor, review and apply `supabase/migrations/0001_initial_schema.sql`, then `0002_organization_bootstrap.sql`.
+3. In Supabase project settings, copy the Project URL and anon/public key.
+4. Add them to `.env.local`:
 
-The initial schema establishes organizations, memberships, clients, configurable event types, events/functions, vendors/bookings, tasks, payment records, and communication logs. RLS policies provide a first tenant-isolation layer. Before production, add automated policy tests, audit logging, and a security review.
+```env
+NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY
+```
 
-## Architecture decisions
+5. In Supabase Authentication settings, configure the site URL and allowed redirect URLs for your local and deployed app URLs.
+6. For local development, add `http://localhost:3000/**` to the allowed redirect URLs if required by your Supabase auth configuration.
+7. Never expose or commit the service-role key. The app uses the anon key and user session; RLS enforces tenant access.
 
-- Modular monolith first; no premature microservices.
-- Organization-scoped records and explicit membership-based authorization.
-- Configurable event types and custom JSON data, with typed core business entities.
-- Manual payment records are distinct from provider-verified webhook events.
-- WhatsApp is a communication channel; EventOS is the operational system of record.
-- INR is the default currency; tax calculation and invoice issuance need separately reviewed GST rules.
+## First use
+
+1. Start the app and open `/signup`.
+2. Create an account. If email confirmation is enabled in Supabase, confirm the email and then sign in.
+3. Create your organization workspace.
+4. Create your first event from the dashboard.
+
+## Architecture
+
+- Modular monolith with Next.js App Router and TypeScript.
+- Supabase PostgreSQL, Auth and RLS.
+- Organization-scoped records; user membership determines access.
+- Event types and custom data are configurable; core business operations remain typed.
+- Manual payment records remain distinct from provider-verified webhook events.
+- WhatsApp remains a communication channel; EventOS is the operational system of record.
+- INR is the default currency. GST calculation and invoice issuance require separately reviewed tax rules.
+
+## Security and production notes
+
+The initial RLS policies are a foundation, not a completed security audit. Before production, add cross-tenant relationship constraints, automated RLS tests, audit logging, rate limiting, account recovery, stronger validation and monitoring. Do not use sample or manual payment data as proof of money received. Never use unofficial WhatsApp Web automation.
 
 ## Build status
 
-- [x] Project scaffold and responsive dashboard preview
-- [x] Initial tenant-aware database schema and RLS policies
-- [ ] Authentication and organization onboarding
-- [ ] Database-backed events, clients, vendors, and tasks
-- [ ] Budget, payment reconciliation, and GST document workflows
-- [ ] WhatsApp Cloud API integration and consent management
-- [ ] Automated tests, CI, and production deployment
-
-Sample dashboard figures are illustrative and must not be treated as customer or financial data.
+- [x] Next.js application scaffold and responsive UI
+- [x] Initial tenant-aware schema and RLS policies
+- [x] Supabase email/password authentication flow
+- [x] Organization creation and owner membership onboarding
+- [x] Authenticated, database-backed dashboard
+- [x] Database-backed event creation
+- [ ] Event detail, editing and archive workflows
+- [ ] Client and vendor management
+- [ ] Tasks, approvals and assignments
+- [ ] Budgets, payment reconciliation and GST-ready documents
+- [ ] Official WhatsApp Cloud API integration and consent management
+- [ ] Automated security/integration tests and production deployment
