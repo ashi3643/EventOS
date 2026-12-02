@@ -29,7 +29,7 @@ Open http://localhost:3000.
 ## Supabase setup (required)
 
 1. Create a Supabase project.
-2. In Supabase SQL Editor, review and apply migrations in order: `0001_initial_schema.sql`, `0002_organization_bootstrap.sql`, then `0003_tenant_integrity.sql`.
+2. In Supabase SQL Editor, review and apply migrations in order: `0001_initial_schema.sql`, `0002_organization_bootstrap.sql`, `0003_tenant_integrity.sql`, `0004_security_and_indexes.sql`, then `0005_rls_policy_hardening.sql`.
 3. In Supabase project settings, copy the Project URL and anon/public key.
 4. Add them to `.env.local`:
 
@@ -72,6 +72,9 @@ RLS policies and tenant-aware composite foreign keys protect organization bounda
 - [x] Authenticated, database-backed dashboard
 - [x] Database-backed event creation
 - [x] Tenant-safe cross-table foreign keys and last-owner protection
+- [x] Restricted security-definer helper functions and indexed tenant relationships
+- [x] Authenticated-only, operation-specific RLS policies
+- [x] Generated TypeScript database types from the live Supabase schema
 - [ ] Event detail, editing and archive workflows
 - [ ] Client and vendor management
 - [ ] Tasks, approvals and assignments
