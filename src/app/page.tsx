@@ -87,7 +87,7 @@ export default function Home() {
 
         <div className="mx-auto max-w-[1440px] px-5 py-7 sm:px-8 lg:px-10">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div><p className="text-xs font-semibold uppercase tracking-[.15em] text-brand">Tuesday, 2 December 2026</p><h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">Your events, under control.</h1><p className="mt-1 text-sm text-muted">A clear view of your business at a glance.</p></div>
+            <div><p className="text-xs font-semibold uppercase tracking-[.15em] text-brand">Wednesday, 2 December 2026</p><h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">Your events, under control.</h1><p className="mt-1 text-sm text-muted">A clear view of your business at a glance.</p></div>
             <button className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#125843]"><Plus size={17}/> Create event</button>
           </div>
 
